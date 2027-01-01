@@ -10,8 +10,6 @@ const navLinks = [
 ];
 
 export default function Footer() {
-
-
   return (
     <footer className="relative border-t border-honey/30 bg-sand text-stone-700">
       {/* Cienka miodowa linia na górze, spójna z akcentem w Products */}
@@ -79,14 +77,18 @@ export default function Footer() {
             aria-label="TomBergson (otwiera się w nowej karcie)"
             className="transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-honey"
           >
-          <img
-            src="/images/tb_white_fill.png"
-            alt=""
-            className="inline-block w-4 h-auto object-contain"
-          />
+            <Image
+              src="/images/tb_white_fill.png"
+              alt=""
+              width={16}
+              height={16}
+              className="inline-block h-auto w-4 object-contain"
+            />
           </Link>
         </div>
-        <div>&copy; <CopyrightYear /> miodystaropolskie.pl</div>
+        <div>
+          &copy; <CopyrightYear /> miodystaropolskie.pl
+        </div>
       </div>
     </footer>
   );
