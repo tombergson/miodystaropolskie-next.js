@@ -1,40 +1,49 @@
 "use client";
 
 import Link from "next/link";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 
 const SCROLL_THRESHOLD = 50;
 
+function subscribeScroll(callback: () => void) {
+  window.addEventListener("scroll", callback, { passive: true });
+  return () => window.removeEventListener("scroll", callback);
+}
+
+function getScrollSnapshot() {
+  return window.scrollY > SCROLL_THRESHOLD;
+}
+
+function getServerScrollSnapshot() {
+  return false;
+}
+
 export default function Header() {
   const [open, setOpen] = useState(false);
-  const [isVisible, setIsVisible] = useState(false);
   const pathname = usePathname();
 
-  // Sprawdzamy, czy jesteśmy na podstronie, na której header ma być zawsze widoczny
-  const isAlwaysVisiblePage = 
-    pathname?.startsWith("/polityka-prywatnosci") || 
+  const isAlwaysVisiblePage =
+    pathname?.startsWith("/polityka-prywatnosci") ||
     pathname?.startsWith("/miody") ||
     pathname?.startsWith("/kontakt") ||
     pathname?.startsWith("/wydarzenia") ||
     pathname?.startsWith("/produkt");
 
+  const isScrolled = useSyncExternalStore(
+    subscribeScroll,
+    getScrollSnapshot,
+    getServerScrollSnapshot
+  );
+
+  const isVisible = Boolean(isAlwaysVisiblePage) || isScrolled;
+
   useEffect(() => {
-    if (isAlwaysVisiblePage) {
-      setIsVisible(true);
-      return;
+    if (!isVisible) {
+      const id = requestAnimationFrame(() => setOpen(false));
+      return () => cancelAnimationFrame(id);
     }
-
-    const handleScroll = () => {
-      const show = window.scrollY > SCROLL_THRESHOLD;
-      setIsVisible(show);
-      if (!show) setOpen(false);
-    };
-
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [isAlwaysVisiblePage]);
+  }, [isVisible]);
 
   return (
     <header

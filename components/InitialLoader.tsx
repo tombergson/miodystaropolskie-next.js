@@ -1,32 +1,42 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useSyncExternalStore } from "react";
 import Image from "next/image";
 
 const STORAGE_KEY = "hasLoaded";
 const VISIBLE_MS = 900;
 const FADE_MS = 600;
 
+const emptySubscribe = () => () => {};
+
+function getHasLoadedSnapshot() {
+  try {
+    return sessionStorage.getItem(STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function getServerHasLoadedSnapshot() {
+  return true;
+}
+
 export default function InitialLoader() {
-  const [isLoading, setIsLoading] = useState(true);
+  const alreadyLoaded = useSyncExternalStore(
+    emptySubscribe,
+    getHasLoadedSnapshot,
+    getServerHasLoadedSnapshot
+  );
+
+  const [isDismissed, setIsDismissed] = useState(false);
   const [isFading, setIsFading] = useState(false);
 
   useEffect(() => {
-    let hasLoaded = false;
-    try {
-      hasLoaded = sessionStorage.getItem(STORAGE_KEY) === "true";
-    } catch {
-      // storage niedostępny, pokazujemy loader normalnie
-    }
-
-    if (hasLoaded) {
-      setIsLoading(false);
-      return;
-    }
+    if (alreadyLoaded || isDismissed) return;
 
     const fadeTimer = setTimeout(() => setIsFading(true), VISIBLE_MS);
     const removeTimer = setTimeout(() => {
-      setIsLoading(false);
+      setIsDismissed(true);
       try {
         sessionStorage.setItem(STORAGE_KEY, "true");
       } catch {
@@ -38,9 +48,9 @@ export default function InitialLoader() {
       clearTimeout(fadeTimer);
       clearTimeout(removeTimer);
     };
-  }, []);
+  }, [alreadyLoaded, isDismissed]);
 
-  if (!isLoading) return null;
+  if (alreadyLoaded || isDismissed) return null;
 
   return (
     <div
