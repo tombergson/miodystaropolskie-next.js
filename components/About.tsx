@@ -54,7 +54,7 @@ export default function About() {
               whileInView="visible"
               viewport={{ once: true, amount: 0.2 }}
               variants={slideRightVariants}
-              className="relative isolate order-1 h-80 overflow-hidden rounded-2xl bg-stone-100 shadow-md md:h-[420px] lg:order-2"
+              className="relative isolate order-1 h-80 overflow-hidden rounded-2xl bg-stone-100 shadow-md md:h-105 lg:order-2"
             >
               <Image
                 src="/images/uploads/2018/10/IMG-20170216-00039.webp"
