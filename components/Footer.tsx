@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { CopyrightYear } from "./CopyrightYear";
 
 const navLinks = [
   { href: "/#miody", label: "Miody" },
@@ -9,7 +10,7 @@ const navLinks = [
 ];
 
 export default function Footer() {
-  const year = new Date().getFullYear();
+
 
   return (
     <footer className="relative border-t border-honey/30 bg-sand text-stone-700">
@@ -85,7 +86,7 @@ export default function Footer() {
           />
           </Link>
         </div>
-        <div>&copy; {year} miodystaropolskie.pl</div>
+        <div>&copy; <CopyrightYear /> miodystaropolskie.pl</div>
       </div>
     </footer>
   );
